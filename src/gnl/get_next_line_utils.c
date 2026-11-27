@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "get_next_line.h"
+#include "get_next_line_engine.h"
 
 t_fd	*get_new_fd(int fd, t_ffd **fdinfo)
 {
