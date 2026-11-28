@@ -1,26 +1,98 @@
-CC = cc
-AR= ar
-NAME = libft.a
-ODIR = obj
-SDIR = src
-INCLUDE_DIR = include
-_OBJS =  ft_atoi.o ft_calloc.o ft_isalpha.o ft_isdigit.o ft_itoa.o ft_memcmp.o\
-ft_memmove.o ft_putchar_fd.o ft_putnbr_fd.o ft_split.o ft_strdup.o\
-ft_strjoin.o ft_strlcpy.o ft_strmapi.o ft_strnstr.o ft_strtrim.o ft_tolower.o\
-ft_bzero.o ft_isalnum.o ft_isascii.o ft_isprint.o ft_memchr.o ft_memcpy.o\
-ft_memset.o  ft_putendl_fd.o ft_putstr_fd.o ft_strchr.o ft_striteri.o ft_strlcat.o\
-ft_strlen.o  ft_strncmp.o ft_strrchr.o ft_substr.o  ft_toupper.o ft_isspace.o\
-ft_itob.o ft_itohexa.o ft_strlow.o ft_strup.o ft_cinstr.o ft_strmap.o ft_striter.o\
-ft_puthex_fd.o ft_putnbru_fd.o ft_pow.o ft_printf/ft_printf.o ft_printf/convert.o gnl/get_next_line.o gnl/get_next_line_utils.o\
-gnl/count_lines.o ft_bitsize.o ft_free_split.o ft_strtoi.o ft_strtoll.o
-_OBJst_bONUS =ft_lstnew.o ft_lstdelone.o ft_lstclear.o ft_lstadd_front.o ft_lstadd_back.o\
-ft_lstmap.o ft_lstiter.o ft_lstlast.o ft_lstsize.o
-OBJS = $(patsubst %, $(ODIR)/%, $(_OBJS))
-OBJst_bONUS = $(patsubst %, $(ODIR)/%, $(_OBJst_bONUS))
-RM = rm -f
-LIBFLAGS = -rc
-CFLAGS = -Wall -Wextra -Werror -I$(INCLUDE_DIR)
+# VARS
 
+NAME		=	libft.a
+
+SRC_DIR		:=	src
+INCLUDE_DIR	:=	include
+OBJ_DIR		:=	obj
+
+SRCS_BASE	:=	\
+				ft_atoi.c \
+				ft_bitsize.c \
+				ft_bzero.c \
+				ft_calloc.c \
+				ft_cinstr.c \
+				ft_free_split.c \
+				ft_isalnum.c \
+				ft_isalpha.c \
+				ft_isascii.c \
+				ft_isdigit.c \
+				ft_isprint.c \
+				ft_isspace.c \
+				ft_itoa.c \
+				ft_itob.c \
+				ft_itohexa.c \
+				ft_memchr.c \
+				ft_memcmp.c \
+				ft_memcpy.c \
+				ft_memmove.c \
+				ft_memset.c \
+				ft_pow.c \
+				ft_putchar_fd.c \
+				ft_putendl_fd.c \
+				ft_puthex_fd.c \
+				ft_puthex_pad_fd.c \
+				ft_putnbr_fd.c \
+				ft_putnbru_fd.c \
+				ft_putstr_fd.c \
+				ft_split.c \
+				ft_strchr.c \
+				ft_strdup.c \
+				ft_striter.c \
+				ft_striteri.c \
+				ft_strjoin.c \
+				ft_strlcat.c \
+				ft_strlcpy.c \
+				ft_strlen.c \
+				ft_strlow.c \
+				ft_strmap.c \
+				ft_strmapi.c \
+				ft_strncmp.c \
+				ft_strnstr.c \
+				ft_strrchr.c \
+				ft_strtoi.c \
+				ft_strtoll.c \
+				ft_strtrim.c \
+				ft_strup.c \
+				ft_substr.c \
+				ft_tolower.c \
+				ft_toupper.c
+
+SRCS_PRINTF	:=	\
+				ft_printf.c \
+				convert.c
+
+SRCS_GNL	:=	\
+				get_next_line.c \
+				get_next_line_utils.c \
+				count_lines.c
+
+SRCS_BONUS	:=	\
+				ft_lstadd_back.c \
+				ft_lstadd_front.c \
+				ft_lstclear.c \
+				ft_lstdelone.c \
+				ft_lstiter.c \
+				ft_lstlast.c \
+				ft_lstmap.c \
+				ft_lstnew.c \
+				ft_lstsize.c
+
+SRCS		:=	\
+				$(SRCS_BASE) \
+				${addprefix ft_printf/, $(SRCS_PRINTF)} \
+				${addprefix gnl/, $(SRCS_GNL)}
+
+OBJS		:=	${addprefix $(OBJ_DIR)/, $(SRCS:.c=.o)}
+OBJS_BONUS	:=	${addprefix $(OBJ_DIR)/, $(SRCS_BONUS:.c=.o)}
+
+CC			:=	cc
+AR			:=	ar
+LIBFLAGS	:=	-rc
+CFLAGS		:=	-Wall -Wextra -Werror
+IFLAGS		:=	-I$(INCLUDE_DIR)
+
+# RULES
 
 all: hello | $(NAME)
 	@ echo "libft.a has been compiled!"
@@ -30,26 +102,23 @@ debug: all
 
 hello:
 	@ echo "starting compilation..."
-$(ODIR):
-	@ mkdir -p $(ODIR)
-	@ mkdir -p $(ODIR)/ft_printf
-	@ mkdir -p $(ODIR)/gnl
 
-$(ODIR)/%.o : $(SDIR)/%.c | $(ODIR)
-	@ $(CC) $(CFLAGS) -o  $@ -c $<
-
-$(NAME) : $(OBJS)
+$(NAME): $(OBJS)
 	@ $(AR) $(LIBFLAGS) $(NAME) $(OBJS)
 
-clean:
-	$(RM) -R $(ODIR)
+bonus: $(OBJS_BONUS)
+	@ $(AR) $(LIBFLAGS) $(NAME) $(OBJS_BONUS)
 
-fclean : clean
-	$(RM) $(NAME)
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.c
+	@ mkdir -p ${@D}
+	@ $(CC) $(CFLAGS) $(IFLAGS) -o $@ -c $<
+
+clean:
+	rm -rf $(OBJ_DIR)
+
+fclean: clean
+	rm -f $(NAME)
 
 re: fclean all
-
-bonus: $(BONUS_OBJ)
-	$(AR) $(LIBFLAGS) $(NAME) $(OBJst_bONUS)
 
 .PHONY: all clean fclean re test bonus so debug

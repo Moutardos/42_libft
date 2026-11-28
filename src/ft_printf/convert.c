@@ -12,6 +12,7 @@
 
 #include "args.h"
 #include <stdio.h>
+#include "libft.h"
 
 t_atype	ft_get_atype(char c)
 {
@@ -53,29 +54,47 @@ t_ftype	ft_get_ftype(char c)
 	return (F_NONE);
 }
 
+static void	ft_init_arg(t_arg *arginfo, const char *s)
+{
+	int	i;
+
+	i = 0;
+	while (i < FLAG_NB)
+	{
+		arginfo->flags[i] = 0;
+		i++;
+	}
+	arginfo->ctype = A_NONE;
+	arginfo->width = 0;
+	arginfo->ptr = s;
+}
+
 int	ft_fill_arg(const char **s, t_arg *arginfo)
 {
 	int		size;
 	t_ftype	ftype;
 
 	size = 0;
-	arginfo->ptr = *s;
+	ft_init_arg(arginfo, *s);
 	ftype = ft_get_ftype(**s);
-	size++;
 	while (ftype != F_NONE && **s)
 	{
 		arginfo->flags[ftype] = 1;
+		*s += 1;
+		size++;
 		ftype = ft_get_ftype(**s);
-		if (ftype == F_NONE)
-			break ;
+	}
+	arginfo->width = ft_atoi(*s);
+	while (ft_isdigit(**s))
+	{
 		*s += 1;
 		size++;
 	}
 	if (**s)
 	{
 		arginfo->ctype = ft_get_atype(**s);
-		size++;
 		*s += 1;
+		size++;
 	}
 	return (size);
 }

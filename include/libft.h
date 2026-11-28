@@ -168,7 +168,8 @@ int ft_putnbru_fd(unsigned int n, int fd);
 /* print the UNSIGNED number hexadecimal form in the file descriptor,
    with the nsize and in uppercase or not*/
 int ft_puthex_fd(size_t n, int fd, unsigned int nsize, int up);
-
+// print and pad n as hex from the `width` in the right (or left if negative) with the `pad` character
+int ft_puthex_pad_fd(unsigned int n, int fd, int width, char pad, int up);
 /** CONVERT **/
 
 /* take an int and return an allocated string of the value*/

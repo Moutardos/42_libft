@@ -13,10 +13,10 @@
 #ifndef ARGS_H
 # define ARGS_H
 # include "stdarg.h"
-# define FLAG_NB 6
+# define FLAG_NB 7
 
 /* Array of flags, t_flags[flag] return 1 if the flag is set, else 0*/
-typedef int		t_flags[6];
+typedef int		t_flags[FLAG_NB];
 
 /* Type of the argument, A_NONE if the character is not implemented*/
 typedef enum e_atype
@@ -50,6 +50,7 @@ typedef struct s_arg
 {
 	t_atype		ctype;
 	t_flags		flags;
+	int			width;
 	va_list		*ap;
 	const char	*ptr;
 }	t_arg;

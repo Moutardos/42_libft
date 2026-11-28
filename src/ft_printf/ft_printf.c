@@ -14,11 +14,24 @@
 #include "libft.h"
 #include "args.h"
 
-// Annex function
-int	ft_print_arg2(t_arg *arginfo)
+static int ft_print_hex(unsigned int n, t_arg *arginfo, int up)
 {
-	int		wc;
-	void	*res;
+	int	 width;
+	char pad;
+
+	width = arginfo->width;
+	pad = ' ';
+	if (arginfo->flags[F_MINUS])
+		width = -width;
+	else if (arginfo->flags[F_ZERO])
+		pad = '0';
+	return (ft_puthex_pad_fd(n, STDOUT, width, pad, up));
+}
+// Annex function
+int ft_print_arg2(t_arg *arginfo)
+{
+	int	  wc;
+	void *res;
 
 	wc = 0;
 	if (arginfo->ctype == A_PERC)
@@ -31,7 +44,7 @@ int	ft_print_arg2(t_arg *arginfo)
 		if (res == NULL)
 			return (ft_putstr_fd("(nil)", STDOUT));
 		wc += ft_putstr_fd("0x", STDOUT);
-		wc += ft_puthex_fd((size_t) res, STDOUT, sizeof(size_t), 0);
+		wc += ft_puthex_fd((size_t)res, STDOUT, sizeof(size_t), 0);
 	}
 	else if (arginfo->ctype == A_STR)
 	{
@@ -45,10 +58,10 @@ int	ft_print_arg2(t_arg *arginfo)
 }
 
 /* Print the argument and return the number of character printed */
-static int	ft_print_arg(t_arg *arginfo)
+static int ft_print_arg(t_arg *arginfo)
 {
-	int		wc;
-	int		res;
+	int wc;
+	int res;
 
 	wc = 0;
 	if (arginfo->ctype == A_DEC || arginfo->ctype == A_INT)
@@ -59,15 +72,9 @@ static int	ft_print_arg(t_arg *arginfo)
 		wc = ft_putchar_fd(res, STDOUT);
 	}
 	else if (arginfo->ctype == A_HEXLOW)
-	{
-		res = va_arg(*(arginfo->ap), int);
-		wc = ft_puthex_fd(res, STDOUT, sizeof(int), 0);
-	}
+		wc = ft_print_hex(va_arg(*(arginfo->ap), unsigned int), arginfo, 0);
 	else if (arginfo->ctype == A_HEXUP)
-	{
-		res = va_arg(*(arginfo->ap), int);
-		wc = ft_puthex_fd(res, STDOUT, sizeof(int), 1);
-	}
+		wc = ft_print_hex(va_arg(*(arginfo->ap), unsigned int), arginfo, 1);
 	else
 		return (ft_print_arg2(arginfo));
 	return (wc);
@@ -75,15 +82,15 @@ static int	ft_print_arg(t_arg *arginfo)
 
 /* Print the string, if it founds a %, treat it with ft_print_arg and move the
    pointer to the next raw text. Return the number of character printed*/
-static int	ft_print_group(const char **s, t_arg *arginfo)
+static int ft_print_group(const char **s, t_arg *arginfo)
 {
-	char	*percent;
-	int		char_printed;
+	char *percent;
+	int	  char_printed;
 
 	percent = ft_strchr(*s, '%');
 	if (percent == NULL)
 	{
-		ft_putstr_fd((char *) *s, STDOUT);
+		ft_putstr_fd((char *)*s, STDOUT);
 		char_printed = ft_strlen(*s);
 		*s = NULL;
 	}
@@ -98,11 +105,9 @@ static int	ft_print_group(const char **s, t_arg *arginfo)
 	return (char_printed);
 }
 
-
-
-int	ft_printf(const char *s, ...)
+int ft_printf(const char *s, ...)
 {
-	va_list	ap;
+	va_list ap;
 	t_arg	arginfo;
 	int		char_printed;
 
