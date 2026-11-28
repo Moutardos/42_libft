@@ -19,10 +19,14 @@ OBJS = $(patsubst %, $(ODIR)/%, $(_OBJS))
 OBJst_bONUS = $(patsubst %, $(ODIR)/%, $(_OBJst_bONUS))
 RM = rm -f
 LIBFLAGS = -rc
-CFLAGS = -Wall -Wextra -Werror -I$(INCLUDE_DIR) -o 
+CFLAGS = -Wall -Wextra -Werror -I$(INCLUDE_DIR)
+
 
 all: hello | $(NAME)
 	@ echo "libft.a has been compiled!"
+
+debug: CFLAGS += -O0 -gdwarf
+debug: all
 
 hello:
 	@ echo "starting compilation..."
@@ -32,7 +36,7 @@ $(ODIR):
 	@ mkdir -p $(ODIR)/gnl
 
 $(ODIR)/%.o : $(SDIR)/%.c | $(ODIR)
-	@ $(CC) $(CFLAGS)  $@ -c $<
+	@ $(CC) $(CFLAGS) -o  $@ -c $<
 
 $(NAME) : $(OBJS)
 	@ $(AR) $(LIBFLAGS) $(NAME) $(OBJS)
@@ -48,4 +52,4 @@ re: fclean all
 bonus: $(BONUS_OBJ)
 	$(AR) $(LIBFLAGS) $(NAME) $(OBJst_bONUS)
 
-.PHONY: all clean fclean re test bonus so
+.PHONY: all clean fclean re test bonus so debug
